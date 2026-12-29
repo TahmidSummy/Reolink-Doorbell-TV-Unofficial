@@ -120,6 +120,8 @@ test, a press listener and an emulator stress test. They read the login from a `
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+GPL 3.0. See [LICENSE](LICENSE). You may use, change and share this app, but if you share a changed version you must publish its source under the same licence.
+
+Copyright (C) 2026 Tahmid Summy.
 
 AI tools (Claude) were used in part to build this project.
