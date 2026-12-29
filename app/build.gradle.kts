@@ -9,8 +9,8 @@ android {
         minSdk = 26
         // 34, not higher: Android 15 rules stop a boot receiver starting some kinds of service.
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
     }
     buildTypes {
         // Release builds open faster (Android only optimises non-debuggable apps). Signed with the build

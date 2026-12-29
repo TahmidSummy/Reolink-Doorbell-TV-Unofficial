@@ -20,6 +20,8 @@ object Config {
     @Volatile var streamPath = ""
     /** What the chosen stream is, for showing on the setup screen, for example "640x480". */
     @Volatile var streamLabel = ""
+    /** Whether a doorbell press should open the door view over whatever is on the TV. */
+    @Volatile var popup = true
 
     val configured: Boolean get() = host.isNotEmpty() && streamPath.isNotEmpty()
 
@@ -38,6 +40,7 @@ object Config {
         onvifPort = p.getInt("onvifPort", 8000)
         streamPath = p.getString("streamPath", "") ?: ""
         streamLabel = p.getString("streamLabel", "") ?: ""
+        popup = p.getBoolean("popup", true)
     }
 
     fun save(ctx: Context) {
@@ -45,6 +48,7 @@ object Config {
             .putString("host", host).putString("user", user).putString("password", password)
             .putInt("rtspPort", rtspPort).putInt("onvifPort", onvifPort)
             .putString("streamPath", streamPath).putString("streamLabel", streamLabel)
+            .putBoolean("popup", popup)
             .commit()
     }
 }

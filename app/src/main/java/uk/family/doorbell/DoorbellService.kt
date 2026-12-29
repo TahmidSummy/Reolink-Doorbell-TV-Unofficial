@@ -15,7 +15,8 @@ import android.os.SystemClock
 import android.util.Log
 
 /**
- * Stays running in the background and opens the doorbell screen when the button is pressed.
+ * Stays running in the background and opens the doorbell screen when the button is pressed, if the user has
+ * switched that on and the box is awake. It never wakes the box or the TV.
  *
  * It listens for the doorbell's ONVIF "Visitor" event.
  */
@@ -56,7 +57,7 @@ class DoorbellService : Service() {
         var failures = 0
         while (alive) {
             Config.load(this)
-            if (!Config.configured) { SystemClock.sleep(5000); continue }
+            if (!Config.configured || !Config.popup) { SystemClock.sleep(5000); continue }
             try {
                 onvifLoop()
                 failures = 0
@@ -106,12 +107,12 @@ class DoorbellService : Service() {
         val now = SystemClock.elapsedRealtime()
         if (via != "test" && lastRing != 0L && now - lastRing < 15_000) return
         lastRing = now
+        // Never wake a sleeping box or TV: if nobody is watching, a ring is left alone.
+        if (!getSystemService(PowerManager::class.java).isInteractive) {
+            Log.i(TAG, "doorbell pressed (seen via $via): the box is asleep, not opening")
+            return
+        }
         Log.i(TAG, "doorbell pressed (seen via $via): opening the screen")
-        // Wake the box (and, over HDMI-CEC, the TV) if it is asleep.
-        @Suppress("DEPRECATION")
-        getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "doorbell:ring")
-            .acquire(10_000)
         startActivity(Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             .putExtra("ring", true))
@@ -126,7 +127,10 @@ class DoorbellService : Service() {
             start(ctx)
         }
 
+        /** Starts the listener if it is wanted; with pop-up switched off there is nothing for it to do. */
         fun start(ctx: Context) {
+            Config.load(ctx)
+            if (!Config.configured || !Config.popup) return
             val i = Intent(ctx, DoorbellService::class.java)
             try { ctx.startForegroundService(i) } catch (e: Exception) { Log.w(TAG, "could not start listener: $e") }
         }

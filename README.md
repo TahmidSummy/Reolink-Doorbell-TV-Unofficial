@@ -2,7 +2,7 @@
 
 A small Android TV / Google TV app for one Reolink video doorbell on your home network.
 
-- **Opens by itself** when someone presses the doorbell, over whatever is on the TV.
+- **Opens by itself** when someone presses the doorbell, over whatever is on the TV. This is a switch in setup, so you can turn it off.
 - **Live picture and sound** from the door, shown as soon as each frame arrives.
 - **Hold OK to talk** through the doorbell, using the microphone in the TV remote.
 - Nothing else: no recordings, no playback, no cloud, no account. It talks only to the doorbell, on your own network.
@@ -33,11 +33,11 @@ If you try it on other hardware, please open an issue and say how it went.
 
 ## Install
 
-1. Download `FrontDoor-tv-1.0.apk` from the [Releases](../../releases) page.
+1. Download the latest `FrontDoor-tv` APK from the [Releases](../../releases) page.
 2. Put it on the TV box, either way:
    - **USB stick or file manager:** copy the APK across and open it with a file manager app on the box, allowing
      that app to install unknown apps when asked.
-   - **adb:** `adb install FrontDoor-tv-1.0.apk`
+   - **adb:** `adb install FrontDoor-tv-1.1.apk`
 3. Open **Front Door** from the apps list.
 
 ## Setup
@@ -48,8 +48,11 @@ The first time it opens, the app shows its setup screen.
 2. Press **Connect**. The app asks the doorbell which streams it has and checks each against what your box can play.
 3. Pick a **quality**. Streams your box cannot play are listed but cannot be chosen.
 4. Press **Save and open the door view**.
-5. Under **Open by itself when the doorbell rings**, press the button and switch **Front Door** on in the list
-   ("Display over other apps"). Without this the app still works when you open it yourself, but it cannot pop up on a ring.
+5. Under **When the doorbell rings**, choose whether to **show the door over what you are watching**.
+   - **On:** press the button below it and switch **Front Door** on in the list ("Display over other apps").
+   - **Off:** the door only shows when you open the app yourself, and nothing runs in the background.
+
+   The switch takes effect straight away and can be changed at any time.
 6. The first time you hold OK to talk, allow the microphone when asked.
 
 To get back to setup later, **hold BACK for 3 seconds** while the door is showing.
@@ -79,8 +82,9 @@ The door view closes by itself after two minutes without a button press.
 - **H.265 is untested.** The player has H.265 support, but it has only been run against an H.264 doorbell.
 - **The remote's mic button is not used.** Google TV sends that button and its sound to Google's voice search, and
   apps never see it. That is why talk is on OK.
-- **The TV does not change input.** If the box is awake but the TV is showing another input, the app opens on the box
-  and the TV stays where it is. A box that was asleep wakes up, which normally switches the TV over HDMI-CEC.
+- **It never wakes the TV.** If the box is asleep when the doorbell is pressed, the ring is ignored, so the TV does not
+  switch itself on when nobody is home. If the box is awake but the TV is showing another input, the app opens on the
+  box and the TV stays where it is.
 - **The login is stored on the box** in the app's private storage, not encrypted.
 - **Unencrypted on your network.** RTSP and ONVIF on these doorbells have no encrypted form. The password itself is
   sent as a digest, not in readable form.

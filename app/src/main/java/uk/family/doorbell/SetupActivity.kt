@@ -40,6 +40,7 @@ class SetupActivity : Activity() {
     private lateinit var save: Button
     private lateinit var popupStatus: TextView
     private lateinit var popupButton: Button
+    private lateinit var popupToggle: CheckBox
     private var streams: List<StreamInfo> = emptyList()
 
     /** Makes the focused button obvious from across a room. */
@@ -105,7 +106,21 @@ class SetupActivity : Activity() {
         save = tv(Button(this).apply { this.text = "Save and open the door view"; visibility = View.GONE; setOnClickListener { save() } })
         right.addView(save, LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
 
-        label(right, "Open by itself when the doorbell rings", 16f, 20)
+        label(right, "When the doorbell rings", 16f, 20)
+        popupToggle = CheckBox(this).apply {
+            this.text = "Show the door over what I am watching"
+            textSize = 13f
+            isChecked = Config.popup
+            setOnCheckedChangeListener { _, on ->
+                // Takes effect straight away, without pressing Save.
+                Config.popup = on
+                Config.save(this@SetupActivity)
+                DoorbellService.restart(this@SetupActivity)
+                Log.i(TAG, "show over other apps on a ring: " + (if (on) "on" else "off"))
+                showPopupState()
+            }
+        }
+        right.addView(popupToggle)
         popupStatus = label(right, "", 12f, 2)
         popupButton = tv(Button(this).apply { this.text = "Open the permission screen"; setOnClickListener { openPopupSettings() } })
         right.addView(popupButton, LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
@@ -124,11 +139,17 @@ class SetupActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
+        showPopupState()
+    }
+
+    private fun showPopupState() {
         val allowed = Settings.canDrawOverlays(this)
-        popupStatus.text = if (allowed) "Allowed. The door view will open over whatever is on the TV."
-        else "Not allowed yet. Without this the app only shows the door when you open it yourself. " +
-            "Press the button, find Front Door in the list and switch it on."
-        popupButton.visibility = if (allowed) View.GONE else View.VISIBLE
+        popupStatus.text = when {
+            !popupToggle.isChecked -> "Off. The door only shows when you open the app yourself, and nothing runs in the background."
+            allowed -> "On. The door view opens over whatever is on the TV. It never wakes a TV that is asleep."
+            else -> "On, but not allowed yet. Press the button, find Front Door in the list and switch it on."
+        }
+        popupButton.visibility = if (popupToggle.isChecked && !allowed) View.VISIBLE else View.GONE
     }
 
     private fun openPopupSettings() {
